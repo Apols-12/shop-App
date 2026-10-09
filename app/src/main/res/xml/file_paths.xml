@@ -1,0 +1,4 @@
+<paths>
+    <files-path name="filekit_files" path="." />
+    <cache-path name="filekit_cache" path="." />
+</paths>
