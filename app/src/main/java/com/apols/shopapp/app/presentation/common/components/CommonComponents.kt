@@ -1,7 +1,6 @@
 package com.apols.shopapp.app.presentation.common.components
 
 import android.util.Log
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -36,16 +35,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.innerShadow
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -55,35 +49,14 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import androidx.core.net.toUri
 import coil3.compose.AsyncImage
 import com.apols.shopapp.app.presentation.inventory.InventoryViewModel
 import com.apols.shopapp.app.presentation.sales.CartLine
-import com.apols.shopapp.app.presentation.sales.SellProductViewModel
-import io.github.vinceglb.filekit.FileKit
-import io.github.vinceglb.filekit.ImageFormat
 import io.github.vinceglb.filekit.PlatformFile
-import io.github.vinceglb.filekit.absolutePath
-import io.github.vinceglb.filekit.delete
-import io.github.vinceglb.filekit.dialogs.FileKitCameraFacing
-import io.github.vinceglb.filekit.dialogs.FileKitOpenCameraSettings
-import io.github.vinceglb.filekit.dialogs.compose.rememberCameraPickerLauncher
-import io.github.vinceglb.filekit.dialogs.compose.util.encodeToByteArray
-import io.github.vinceglb.filekit.dialogs.compose.util.toImageBitmap
-import io.github.vinceglb.filekit.dialogs.openCameraPicker
-import io.github.vinceglb.filekit.div
-import io.github.vinceglb.filekit.filesDir
-import io.github.vinceglb.filekit.path
-import io.github.vinceglb.filekit.write
-import kotlinx.coroutines.async
-import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import java.io.File
-import java.util.logging.Logger
-import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SearchField(
     query: String,
@@ -108,39 +81,6 @@ fun SearchField(
     )
 }
 
-/*
-@Composable
-fun FilePickerScreen(viewModel: InventoryViewModel, onPicked: () -> Unit, productId: Long) {
-    val scop = rememberCoroutineScope()
-    Column {
-        Button(
-            onClick = {
-                scop.launch {
-                    val setting = FileKitDialogSettings.createDefault()
-                    val file = FileKit.openFilePicker(type = FileKitType.Image, mode = FileKitMode.Single, dialogSettings = setting)
-                    if (file != null) {
-                        viewModel.clearError()
-                        val product = viewModel.getProduct(productId)
-                        if (product != null){
-                            val name = Clock.System.now().toEpochMilliseconds().toString() + ".${file.extension}"
-                            val file1 = PlatformFile(FileKit.filesDir, name)
-                            file1.write(file.readBytes())
-                            viewModel.addImgUrl(file1.path, product) { onPicked() }
-                        } else {
-                            viewModel.setError("Error product doesn't exist")
-                        }
-                    } else {
-                        viewModel.setError("Error failed to add product's image")
-                    }
-
-                }
-            }
-        ) {
-            Text("Pick the image")
-        }
-    }
-}
-*/
 
 @Composable
 fun TakeProductPicture(viewModel: InventoryViewModel = koinViewModel(), onTake: () -> Unit, productId: Long) {
@@ -210,7 +150,7 @@ fun CartSummary(
 ) {
     BasicAlertDialog(
         onDismissRequest = onDismiss,
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier.background(Color.White.copy(0.5f)).fillMaxSize(),
         properties = DialogProperties(
             dismissOnBackPress = true,
             dismissOnClickOutside = false,

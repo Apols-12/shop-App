@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -56,7 +57,7 @@ import org.koin.androidx.compose.koinViewModel
 fun StatisticScreen(
     onBack: () -> Unit,
     navController: NavController,
-    viewModel: StatisticViewModel = koinViewModel()
+    viewModel: StatisticViewModel1 = koinViewModel()
 ) {
     val todayProfit by viewModel.todayProfit.collectAsState()
     val totalProfit by viewModel.totalProfit.collectAsState()
@@ -133,18 +134,26 @@ fun StatisticScreen(
 
             if (profitChart.isEmpty() or sellCountChart.isEmpty()) {
                 item {
-                    Box(Modifier.fillMaxSize(1f), contentAlignment = Alignment.Center) {
+                    Box(Modifier.fillMaxSize(1f).height(200.dp), contentAlignment = Alignment.Center) {
                         Text("Not enough data")
                     }
                 }
             } else {
                 item {
-                    Text("Profit chart($selected) : ${profitChart.values.last()}")
+                    Text(
+                        "Profit chart($selected) : ${profitChart.values.last()}",
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                        color = Color.DarkGray
+                    )
                     ProfitSection(profitChart)
                 }
 
                 item {
-                    Text("Sell count chart($selected) : ${sellCountChart.values.last()}")
+                    Text(
+                        "Sell count chart($selected) : ${sellCountChart.values.last()}",
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                        color = Color.DarkGray
+                    )
                     SellCountSection(sellCountChart)
                 }
             }
@@ -154,7 +163,10 @@ fun StatisticScreen(
 
 @Composable
 fun Month(month: String, selected: String, onClick: (String) -> Unit) {
-    Box {
+    Box(
+        modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp),
+        contentAlignment = Alignment.Center
+    ) {
         OutlinedButton(
             onClick = { onClick(month) },
             shape = RoundedCornerShape(24.dp),
@@ -179,19 +191,23 @@ fun parseMonth(month: String): String {
 
 @Composable
 private fun ProfitSection(data: Map<String, Float>) {
-    LineGraph(
-        chartData = data
-    )
+    Box(modifier = Modifier.fillMaxWidth().height(220.dp).padding(8.dp)) {
+        LineGraph(
+            chartData = data
+        )
+    }
 }
 
 @Composable
 private fun SellCountSection(data: Map<String, Float>) {
-    ColumnBarChart(
-        chartData = data,
-        barChartConfig = BarChartDefaults.columnBarChartConfig(
-            color = Color(0xF734729B).copy(alpha = .4f)
+    Box(modifier = Modifier.fillMaxWidth().height(220.dp).padding(8.dp)) {
+        ColumnBarChart(
+            chartData = data,
+            barChartConfig = BarChartDefaults.columnBarChartConfig(
+                color = Color(0xF734729B).copy(alpha = .4f)
+            )
         )
-    )
+    }
 }
 
 @Composable
@@ -203,35 +219,35 @@ private fun Stats(
 ) {
     ElevatedCard(
         shape = RoundedCornerShape(24.dp),
-        modifier = Modifier.height(100.dp),
+        modifier = Modifier.fillMaxWidth().padding(8.dp).height(110.dp),
         elevation = CardDefaults.elevatedCardElevation(5.dp)
     ) {
         Row(
-            modifier = Modifier.fillMaxSize().background(Brush.linearGradient(colors = listOf(Color.White, Color.White.copy(.5f)))),
+            modifier = Modifier.fillMaxSize().background(Brush.linearGradient(colors = listOf(Color.White, Color.White.copy(.5f)))).padding(8.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Center
+            horizontalArrangement = Arrangement.SpaceEvenly
         ) {
             Column {
-                Row(modifier = Modifier.padding(horizontal = 5.dp)) {
-                    Text("Today profit: ")
-                    Text("+$todayProfit", color = Color.Green)
+                Row(modifier = Modifier.padding(vertical = 2.dp)) {
+                    Text("Today profit: ", color = Color.DarkGray)
+                    Text("+$todayProfit", color = Color(0xFF2E7D32))
                 }
 
-                Row(modifier = Modifier.padding(horizontal = 5.dp)) {
-                    Text("Today sell : ")
-                    Text("+$todaySellCount", color = Color.Green)
+                Row(modifier = Modifier.padding(vertical = 2.dp)) {
+                    Text("Today sell : ", color = Color.DarkGray)
+                    Text("+$todaySellCount", color = Color(0xFF2E7D32))
                 }
             }
 
             Column {
-                Row(modifier = Modifier.padding(horizontal = 5.dp)) {
-                    Text("Total profit: ")
-                    Text("$totalProfit", color = Color.Green)
+                Row(modifier = Modifier.padding(vertical = 2.dp)) {
+                    Text("Total profit: ", color = Color.DarkGray)
+                    Text("$totalProfit", color = Color(0xFF2E7D32))
                 }
 
-                Row(modifier = Modifier.padding(horizontal = 5.dp)) {
-                    Text("Total sell : ")
-                    Text("$totalSellCount", color = Color.Green)
+                Row(modifier = Modifier.padding(vertical = 2.dp)) {
+                    Text("Total sell : ", color = Color.DarkGray)
+                    Text("$totalSellCount", color = Color(0xFF2E7D32))
                 }
             }
         }
@@ -310,12 +326,20 @@ private fun TestStatisticScreen() {
             }
 
             item {
-                Text("Profit chart($month) : ${profitChart.values.last()}")
+                Text(
+                    "Profit chart($month) : ${profitChart.values.last()}",
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                    color = Color.DarkGray
+                )
                 ProfitSection(profitChart)
             }
 
             item {
-                Text("Sell count chart($month) : ${sellCountChart.values.last()}")
+                Text(
+                    "Sell count chart($month) : ${sellCountChart.values.last()}",
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                    color = Color.DarkGray
+                )
                 SellCountSection(sellCountChart)
             }
         }

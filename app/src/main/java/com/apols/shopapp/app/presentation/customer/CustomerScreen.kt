@@ -222,43 +222,52 @@ private fun AddDueBalanceDialog(customer: Customer, onDismiss: () -> Unit, onCon
 
 @Composable
 private fun Customer(customer: Customer, onCustomerClick: (Long) -> Unit, onSelectedForPayment: () -> Unit, onSelectedForDue: () -> Unit) {
-    Row(
+    Card(
         modifier = Modifier
-        .clip(RoundedCornerShape(25.dp))
-        .background(Color(0xFDFDFDFD))
-        .border(width = 4.dp, color = Color(0xD0464544).copy(alpha = 0.3f), shape = RoundedCornerShape(25.dp))
-        .clickable {
-            onCustomerClick(customer.id)
-        }
-        .padding(10.dp)
-        .fillMaxWidth()
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(25.dp))
+            .background(Color(0xE26394C0))
+            .border(width = 4.dp, color = Color(0xD0464544).copy(alpha = 0.3f), shape = RoundedCornerShape(25.dp))
+            .clickable {
+                onCustomerClick(customer.id)
+            }
+    ){
+        Row(
+            modifier = Modifier
+                .padding(10.dp)
+                .fillMaxWidth()
 
-    ) {
-        Column {
-            Text(customer.name, fontWeight = FontWeight.SemiBold)
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(customer.phone)
-                if (customer.loyaltyPoints > 0) {
-                    Icon(Icons.Default.Star, contentDescription = null, tint = Color(0xFFF9A825), modifier = Modifier.size(14.dp).padding(start = 6.dp))
-                    Text(" ${customer.loyaltyPoints}", style = MaterialTheme.typography.labelSmall)
+        ) {
+            Column(
+                modifier = Modifier.padding(5.dp)
+            ) {
+                Text(customer.name, fontWeight = FontWeight.SemiBold)
+                Spacer(Modifier.height(11.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(customer.phone)
+                    if (customer.loyaltyPoints > 0) {
+                        Icon(Icons.Default.Star, contentDescription = null, tint = Color(0xFFF9A825), modifier = Modifier.size(14.dp).padding(start = 6.dp))
+                        Text(" ${customer.loyaltyPoints}", style = MaterialTheme.typography.labelSmall)
+                    }
+                }
+            }
+
+            Column(
+                modifier = Modifier.weight(2f),
+                horizontalAlignment = Alignment.End
+            ) {
+                val dueColor = if (customer.outstandingDue > 0) Color(0xFFD32F2F) else Color(0xFF2E7D32)
+                Text("₹${"%.2f".format(customer.outstandingDue)}", color = dueColor, fontWeight = FontWeight.Bold)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.Center
+                ) {
+                    TextButton(onClick = { onSelectedForDue() }) { Text("Record due ", maxLines = 1)}
+                    TextButton(onClick = { onSelectedForPayment() }) { Text("Record payment", maxLines = 1) }
                 }
             }
         }
 
-        Column(
-            modifier = Modifier.weight(2f),
-            horizontalAlignment = Alignment.End
-        ) {
-            val dueColor = if (customer.outstandingDue > 0) Color(0xFFD32F2F) else Color(0xFF2E7D32)
-            Text("₹${"%.2f".format(customer.outstandingDue)}", color = dueColor, fontWeight = FontWeight.Bold)
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.Center
-            ) {
-                TextButton(onClick = { onSelectedForDue() }) { Text("Record due ", maxLines = 1)}
-                TextButton(onClick = { onSelectedForPayment() }) { Text("Record payment", maxLines = 1) }
-            }
-        }
     }
 }
 

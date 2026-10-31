@@ -10,7 +10,6 @@ import io.github.vinceglb.filekit.ImageFormat
 import io.github.vinceglb.filekit.PlatformFile
 import io.github.vinceglb.filekit.dialogs.compose.util.encodeToByteArray
 import io.github.vinceglb.filekit.dialogs.compose.util.toImageBitmap
-import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -69,47 +68,51 @@ class InventoryViewModel(private val repository: ProductRepository) : ViewModel(
 
     fun addImgUrl(path: String, product: Product, onSaved: () -> Unit) {
         viewModelScope.launch {
-            val new = product.copy(imgUrl = path)
-            repository.save(new)
+            val updatedProduct = product.copy(imgUrl = path)
+            repository.save(updatedProduct)
             onSaved()
         }
     }
 
-
     fun takePicture(context: Context, productId: Long, onTake: () -> Unit) {
-        val destinationFile = PlatformFile(FileKit.filesDir, (Uuid.random().toString() + ".png") )
+        val packageName = context.packageName
+        val destinationFile = PlatformFile(FileKit.filesDir, "${Uuid.random()}.png")
         viewModelScope.launch {
-            val file = FileKit.openCameraPicker(
-                openCameraSettings = FileKitOpenCameraSettings(
-                    authority = "${context.packageName}.fileprovider"
+            try {
+                val file = FileKit.openCameraPicker(
+                    openCameraSettings = FileKitOpenCameraSettings(
+                        authority = "$packageName.fileprovider"
+                    )
                 )
-            )
-            Log.d("Picture", "Tacking picture")
+                Log.d("Picture", "Taking picture")
 
-            if (file != null) {
-                Log.d("Picture", "Picture captured and it is not null")
-                val product = this.async { getProduct(productId) }.await()
-                if (product != null){
-                    Log.d("Product", "Product not null")
-                    val oldImg = product.imgUrl
-                    if (oldImg != null) {
-                        Log.d("ImageUrl", "There is an old image, deleting image")
-                        PlatformFile(oldImg).delete()
-                        Log.d("ImageUrl", "Old image deleted")
+                if (file != null) {
+                    Log.d("Picture", "Picture captured and it is not null")
+                    val product = getProduct(productId)
+                    if (product != null) {
+                        Log.d("Product", "Product not null")
+                        product.imgUrl?.let { oldImg ->
+                            Log.d("ImageUrl", "There is an old image, deleting image")
+                            PlatformFile(oldImg).delete()
+                            Log.d("ImageUrl", "Old image deleted")
+                        }
+                        Log.d("ImageByte", "Encoding image bytes to png")
+                        val bytes = file.toImageBitmap().encodeToByteArray(ImageFormat.PNG)
+                        Log.d("Image", "Writing image to destination path")
+                        destinationFile.write(bytes)
+                        addImgUrl(destinationFile.absolutePath(), product) { onTake() }
+                        Log.d("AddingImage", "Image url added to product")
+                    } else {
+                        setError("Error: product doesn't exist")
+                        Log.d("Error", "Product not found")
                     }
-                    val bites = this.async { file.toImageBitmap().encodeToByteArray(ImageFormat.PNG) }.await()
-                    Log.d("ImageByte", "Encoding image bytes to png")
-                    this.async { destinationFile.write(bites) }.await()
-                    Log.d("Image", "Writing image to destination path")
-                    addImgUrl(destinationFile.absolutePath(), product) { onTake() }
-                    Log.d("AddingImage", "Image url added to product")
                 } else {
-                    setError("Error product doesn't exist")
-                    Log.d("Error", "Product not found")
+                    setError("Error: failed to add product's image")
+                    Log.d("Error", "Failed to add image to product")
                 }
-            } else {
-                setError("Error failed to add product's image")
-                Log.d("Error", "Failed to add image to product")
+            } catch (e: Exception) {
+                Log.e("InventoryViewModel", "Exception while taking picture", e)
+                setError("Error: ${e.localizedMessage ?: "Failed to take picture"}")
             }
         }
     }
