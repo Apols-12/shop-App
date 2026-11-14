@@ -1,4 +1,157 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="app_name">تطبيق shop</string>
+    <string name="shop_title">متجر&lt; $ &gt;</string>
 
+    <!-- Navigation Tabs -->
+    <string name="tab_home">الرئيسية</string>
+    <string name="tab_inventory">المخزون</string>
+    <string name="tab_sell">البيع</string>
+    <string name="tab_customers">العملاء</string>
+    <string name="tab_suppliers">الموردون</string>
+    <string name="tab_statistic">الإحصائيات</string>
+    <string name="tab_customer">عميل</string>
+    <string name="tab_supplier">مورد</string>
+
+    <!-- Common Actions & Controls -->
+    <string name="search">بحث</string>
+    <string name="scan_to_add_product">مسح لإضافة منتج</string>
+    <string name="add_a_photo">إضافة صورة</string>
+    <string name="dismiss">إغلاق</string>
+    <string name="close">إغلاق</string>
+    <string name="back">رجوع</string>
+    <string name="delete">حذف</string>
+    <string name="cancel">إلغاء</string>
+    <string name="save">حفظ</string>
+    <string name="confirm">تأكيد</string>
+    <string name="add_button">إضافة</string>
+    <string name="store">المتجر</string>
+    <string name="cart_icon">السلة</string>
+    <string name="unknown">غير معروف</string>
+    <string name="product_image">صورة المنتج</string>
+
+    <!-- Dashboard & Home -->
+    <string name="dashboard_active">المتجر نشط • لوحة التحكم</string>
+    <string name="pos_terminal">نقطة البيع</string>
+    <string name="new_sale_checkout">بيع جديد / الدفع</string>
+    <string name="new_sale_checkout_sub">مسح المنتجات وإدارة السلة وإتمام البيع</string>
+    <string name="start_sale">بدء البيع</string>
+    <string name="low_stock_alert">تنبيه مخزون منخفض</string>
+    <string name="low_stock_needs_restocking_single">%1$d منتج يحتاج إعادة طلب</string>
+    <string name="low_stock_needs_restocking_plural">%1$d منتجات تحتاج إعادة طلب</string>
+    <string name="view_arrow">عرض ←</string>
+    <string name="todays_overview">ملخص اليوم</string>
+    <string name="items_sold_format">%1$d عنصر مباع</string>
+    <string name="low_stock_label">مخزون منخفض</string>
+    <string name="needs_attention">يحتاج إلى انتباه</string>
+    <string name="stock_is_healthy">المخزون جيد</string>
+    <string name="total_products">إجمالي المنتجات</string>
+    <string name="in_inventory">في المخزون</string>
+    <string name="registered">مسجلون</string>
+    <string name="shop_management">إدارة المتجر</string>
+    <string name="subtitle_sell">إجراء عمليات البيع ومسح المنتجات والدفع</string>
+    <string name="subtitle_inventory">إدارة المنتجات ومستويات المخزون والأسعار</string>
+    <string name="subtitle_customers">دليل العملاء والديون وسجل المشتريات</string>
+    <string name="subtitle_suppliers">حسابات الموردين والمشتريات والديون</string>
+    <string name="subtitle_statistic">اتجاهات الأرباح وحجم المبيعات والتقارير</string>
+
+    <!-- Customer Screen & Details -->
+    <string name="customers_title">العملاء</string>
+    <string name="customer_title">العميل</string>
+    <string name="add_customer">إضافة عميل</string>
+    <string name="add_customer_dialog_title">إضافة عميل</string>
+    <string name="no_customers_yet">لا يوجد عملاء بعد. اضغط على + لإضافة عميل.</string>
+    <string name="name">الاسم</string>
+    <string name="phone">الهاتف</string>
+    <string name="address_optional">العنوان (اختياري)</string>
+    <string name="record_due">تسجيل ديون</string>
+    <string name="record_payment">تسجيل دفعة</string>
+    <string name="record_payment_title">تسجيل دفعة — %1$s</string>
+    <string name="record_due_title">تسجيل مبلغ الدين — %1$s</string>
+    <string name="current_due_format">الدين الحالي: ₹%1$s</string>
+    <string name="current_due_label">الدين الحالي:</string>
+    <string name="amount_received">المبلغ المستلم</string>
+    <string name="amount_to_be_paid">المبلغ المراد دفعه</string>
+    <string name="new_sale">بيع جديد</string>
+    <string name="due_amount_format">الدين: ₹%1$s</string>
+    <string name="loyalty_pts_format">%1$d نقطة</string>
+    <string name="purchase_history">سجل المشتريات</string>
+    <string name="no_purchases_yet">لا توجد مشتريات بعد.</string>
+    <string name="balance_carried_to_due">المبلغ المتبقي مضاف للدين: ₹%1$s</string>
+    <string name="sales_count_format">%1$d عمليات بيع</string>
+    <string name="delete_customer_confirmation">هل أنت تأكد من رغبتك في حذف %1$s؟ لا يمكن التراجع عن هذا الإجراء.</string>
+    <string name="this_customer">هذا العميل</string>
+    <string name="due_label">الديون</string>
+    <string name="loyalty_label">النقاط</string>
+    <string name="search_customers_placeholder">البحث بالاسم أو رقم الهاتف</string>
+
+    <!-- Inventory Screen & Product -->
+    <string name="inventory_title">المخزون</string>
+    <string name="add_product">إضافة منتج</string>
+    <string name="edit_product">تعديل المنتج</string>
+    <string name="low_stock_products">منتجات منخفضة المخزون</string>
+    <string name="low_products_title">منتجات منخفضة</string>
+    <string name="stock_not_low">المخزون الخاص بك ليس منخفضاً.</string>
+    <string name="no_products_yet">لا توجد منتجات بعد. اضغط على + لإضافة منتج.</string>
+    <string name="search_by_name_or_sku">البحث بالاسم أو رمز المنتج (SKU)</string>
+    <string name="product_name">اسم المنتج</string>
+    <string name="sku">رمز المنتج (SKU)</string>
+    <string name="barcode_qr_optional">الرمز الشريط / رمز QR (اختياري)</string>
+    <string name="scan_barcode">مسح الرمز الشريط</string>
+    <string name="category">الفئة</string>
+    <string name="unit_placeholder">الوحدة (قطعة، كجم، صندوق&#8230;)</string>
+    <string name="cost_price">سعر التكلفة</string>
+    <string name="selling_price">سعر البيع</string>
+    <string name="stock_quantity">كمية المخزون</string>
+    <string name="reorder_level">مستوى إعادة الطلب</string>
+    <string name="save_changes">حفظ التغييرات</string>
+    <string name="low_stock_warning"> مخزون منخفض</string>
+    <string name="stock_label">المخزون: %1$d %2$s</string>
+
+    <!-- Suppliers Screen -->
+    <string name="suppliers_title">الموردون</string>
+    <string name="add_supplier">إضافة مورد</string>
+    <string name="add_supplier_dialog_title">إضافة مورد</string>
+    <string name="no_suppliers_yet">لا يوجد موردون بعد. اضغط على + لإضافة مورد.</string>
+    <string name="settle_balance">تسوية الحساب</string>
+    <string name="add_supplier_due_balance">إضافة دَين للمورد</string>
+    <string name="settle_balance_title">تسوية الحساب — %1$s</string>
+    <string name="add_due_amount_title">إضافة مبلغ دَين — %1$s</string>
+    <string name="current_payable_format">المبلغ المستحق حالياً: ₹%1$s</string>
+    <string name="amount_paid">المبلغ المدفوع</string>
+
+    <!-- Sales & Cart Screen -->
+    <string name="new_sale_title">بيع جديد</string>
+    <string name="cart_title">السلة (%1$d)</string>
+    <string name="no_items_added_yet">لم يتم إضافة أي عناصر بعد.</string>
+    <string name="add_products_to_cart_sub">أضف منتجات إلى السلة لإتمام عملية البيع</string>
+    <string name="walk_in_customer">زبون عابر (بدون حساب)</string>
+    <string name="total">المجموع</string>
+    <string name="change_to_return">المبلغ المتبقي للزبون:</string>
+    <string name="amount_paid_label">المبلغ المدفوع (اتركه فارغاً للمبلغ الكامل)</string>
+    <string name="complete_sale">إتمام البيع</string>
+    <string name="search_products_to_add">البحث عن منتجات لإضافتها</string>
+    <string name="per_unit"> / وحدة</string>
+
+    <!-- Statistics Screen -->
+    <string name="statistics_title">الإحصائيات</string>
+    <string name="time_period">الفترة الزمنية</string>
+    <string name="not_enough_data">لا توجد بيانات كافية للفترة المحددة</string>
+    <string name="profit_trend_format">اتجاه الأرباح (%1$s)</string>
+    <string name="sales_volume_format">حجم المبيعات (%1$s)</string>
+    <string name="latest_format">الأحدث: %1$s</string>
+    <string name="todays_profit">أرباح اليوم</string>
+    <string name="total_profit">إجمالي الأرباح</string>
+    <string name="todays_sales">مبيعات اليوم</string>
+    <string name="total_sales">إجمالي المبيعات</string>
+    <string name="month_format">%1$s شهر</string>
+    <string name="year_format">%1$s سنة</string>
+
+    <!-- Barcode Scanner -->
+    <string name="scan_barcode_qr">مسح الرمز الشريط / رمز QR</string>
+    <string name="scan_product_barcode">مسح رمز المنتج الشريط / QR</string>
+    <string name="scan_product_to_cart">مسح المنتج لإضافته إلى السلة</string>
+    <string name="scan_product_to_search">مسح المنتج للبحث عنه</string>
+    <string name="camera_permission_required">يلزم إذن الكاميرا لمسح الرموز.</string>
+    <string name="grant_permission">منح الإذن</string>
 </resources>

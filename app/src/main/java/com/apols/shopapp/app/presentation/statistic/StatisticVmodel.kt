@@ -116,7 +116,7 @@ class StatisticViewModel1(
             val d = sale.date(zone)
             LocalDate(d.year, d.month.number, 1)          // keeps the year, sorts correctly
         }.map { (month, sales) ->
-            MonthPoint(month, sales.sumOf { it.totalAmount }.toFloat())
+            MonthPoint(month, sales.map { value(it) }.sum())
         }.sortedBy { it.month }  // then takeLast(n) = latest n months
 
     private fun LocalDate.label(): String =

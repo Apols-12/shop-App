@@ -28,6 +28,8 @@ import androidx.navigation.NavController
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.compose.ui.res.stringResource
+import com.apols.shopapp.R
 import com.apols.shopapp.app.presentation.navigation.bottomTabs
 import org.koin.androidx.compose.koinViewModel
 
@@ -43,9 +45,9 @@ fun LowStockScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Low products") },
+                title = { Text(stringResource(R.string.low_products_title)) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back") }
+                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back)) }
                 }
             )
         },
@@ -69,8 +71,8 @@ fun LowStockScreen(
                                     restoreState = true
                                 }
                             },
-                            icon = { Icon(tab.icon, contentDescription = tab.label) },
-                            label = { Text(tab.label) }
+                            icon = { Icon(tab.icon, contentDescription = stringResource(tab.labelRes)) },
+                            label = { Text(stringResource(tab.labelRes)) }
                         )
                     }
                 }
@@ -79,7 +81,7 @@ fun LowStockScreen(
     ) { paddingValues ->
         if (lowProducts.isEmpty()) {
             Box(Modifier.padding(paddingValues).fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text("Your stock is not running low.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.stock_not_low), color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         } else {
             LazyColumn {

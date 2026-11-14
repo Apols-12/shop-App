@@ -4,29 +4,41 @@ import android.Manifest
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.camera.core.Camera
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ExperimentalGetImage
 import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.Preview
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.CameraAlt
+import androidx.compose.material.icons.filled.FlashOff
+import androidx.compose.material.icons.filled.FlashOn
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.apols.shopapp.R
 import com.google.mlkit.vision.barcode.BarcodeScannerOptions
 import com.google.mlkit.vision.barcode.BarcodeScanning
 import com.google.mlkit.vision.barcode.common.Barcode
 import com.google.mlkit.vision.common.InputImage
+import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 
 /**
@@ -37,7 +49,7 @@ import java.util.concurrent.Executors
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BarcodeScannerScreen(
-    title: String = "Scan barcode / QR code",
+    title: String = stringResource(R.string.scan_barcode_qr),
     onScanned: (String) -> Unit,
     onCancel: () -> Unit
 ) {
@@ -47,6 +59,8 @@ fun BarcodeScannerScreen(
             ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
         )
     }
+    var isTorchOn by remember { mutableStateOf(false) }
+
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { granted -> hasCameraPermission = granted }
@@ -61,17 +75,59 @@ fun BarcodeScannerScreen(
                 title = { Text(title) },
                 navigationIcon = {
                     IconButton(onClick = onCancel) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Cancel")
+                        Icon(
+                            Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = stringResource(R.string.cancel)
+                        )
+                    }
+                },
+                actions = {
+                    if (hasCameraPermission) {
+                        IconButton(onClick = { isTorchOn = !isTorchOn }) {
+                            Icon(
+                                imageVector = if (isTorchOn) Icons.Default.FlashOn else Icons.Default.FlashOff,
+                                contentDescription = if (isTorchOn) "Turn Flash Off" else "Turn Flash On"
+                            )
+                        }
                     }
                 }
             )
         }
     ) { padding ->
-        Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding),
+            contentAlignment = Alignment.Center
+        ) {
             if (hasCameraPermission) {
-                CameraPreviewWithScanner(onScanned = onScanned)
+                CameraPreviewWithScanner(
+                    isTorchOn = isTorchOn,
+                    onScanned = onScanned
+                )
+                ScannerOverlay()
             } else {
-                Text("Camera permission is required to scan codes.")
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center,
+                    modifier = Modifier.padding(24.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.CameraAlt,
+                        contentDescription = null,
+                        modifier = Modifier.size(64.dp),
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Text(
+                        text = stringResource(R.string.camera_permission_required),
+                        style = MaterialTheme.typography.bodyLarge
+                    )
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Button(onClick = { permissionLauncher.launch(Manifest.permission.CAMERA) }) {
+                        Text(stringResource(R.string.grant_permission))
+                    }
+                }
             }
         }
     }
@@ -79,17 +135,31 @@ fun BarcodeScannerScreen(
 
 @androidx.annotation.OptIn(ExperimentalGetImage::class)
 @Composable
-private fun CameraPreviewWithScanner(onScanned: (String) -> Unit) {
-    val context = LocalContext.current
+private fun CameraPreviewWithScanner(
+    isTorchOn: Boolean,
+    onScanned: (String) -> Unit
+) {
     val lifecycleOwner = LocalLifecycleOwner.current
     var hasEmitted by remember { mutableStateOf(false) }
+    var camera by remember { mutableStateOf<Camera?>(null) }
+
+    LaunchedEffect(isTorchOn, camera) {
+        camera?.cameraControl?.enableTorch(isTorchOn)
+    }
+
+    val analysisExecutor: ExecutorService = remember { Executors.newSingleThreadExecutor() }
+
+    DisposableEffect(Unit) {
+        onDispose {
+            analysisExecutor.shutdown()
+        }
+    }
 
     AndroidView(
         modifier = Modifier.fillMaxSize(),
         factory = { ctx ->
             val previewView = PreviewView(ctx)
             val cameraProviderFuture = ProcessCameraProvider.getInstance(ctx)
-            val analysisExecutor = Executors.newSingleThreadExecutor()
 
             cameraProviderFuture.addListener({
                 val cameraProvider = cameraProviderFuture.get()
@@ -99,14 +169,7 @@ private fun CameraPreviewWithScanner(onScanned: (String) -> Unit) {
                 }
 
                 val scannerOptions = BarcodeScannerOptions.Builder()
-                    .setBarcodeFormats(
-                        Barcode.FORMAT_QR_CODE,
-                        Barcode.FORMAT_EAN_13,
-                        Barcode.FORMAT_EAN_8,
-                        Barcode.FORMAT_UPC_A,
-                        Barcode.FORMAT_UPC_E,
-                        Barcode.FORMAT_CODE_128
-                    )
+                    .setBarcodeFormats(Barcode.FORMAT_ALL_FORMATS)
                     .build()
                 val scanner = BarcodeScanning.getClient(scannerOptions)
 
@@ -134,12 +197,13 @@ private fun CameraPreviewWithScanner(onScanned: (String) -> Unit) {
 
                 try {
                     cameraProvider.unbindAll()
-                    cameraProvider.bindToLifecycle(
+                    val boundCamera = cameraProvider.bindToLifecycle(
                         lifecycleOwner,
                         CameraSelector.DEFAULT_BACK_CAMERA,
                         preview,
                         analysis
                     )
+                    camera = boundCamera
                 } catch (_: Exception) {
                     // Camera binding can fail on emulators without a camera; scanning simply won't work there.
                 }
@@ -148,4 +212,93 @@ private fun CameraPreviewWithScanner(onScanned: (String) -> Unit) {
             previewView
         }
     )
+}
+
+@Composable
+private fun ScannerOverlay() {
+    val cornerColor = MaterialTheme.colorScheme.primary
+
+    Canvas(modifier = Modifier.fillMaxSize()) {
+        val boxWidth = size.width * 0.75f
+        val boxHeight = size.width * 0.75f
+        val left = (size.width - boxWidth) / 2
+        val top = (size.height - boxHeight) / 2
+        val right = left + boxWidth
+        val bottom = top + boxHeight
+
+        val dimColor = Color.Black.copy(alpha = 0.5f)
+
+        // Top dim rectangle
+        drawRect(
+            color = dimColor,
+            topLeft = Offset(0f, 0f),
+            size = Size(size.width, top)
+        )
+        // Bottom dim rectangle
+        drawRect(
+            color = dimColor,
+            topLeft = Offset(0f, bottom),
+            size = Size(size.width, size.height - bottom)
+        )
+        // Left dim rectangle
+        drawRect(
+            color = dimColor,
+            topLeft = Offset(0f, top),
+            size = Size(left, boxHeight)
+        )
+        // Right dim rectangle
+        drawRect(
+            color = dimColor,
+            topLeft = Offset(right, top),
+            size = Size(size.width - right, boxHeight)
+        )
+
+        // Draw corner reticles
+        val strokeWidth = 4.dp.toPx()
+        val cornerLength = 28.dp.toPx()
+
+        // Top-Left corner
+        drawPath(
+            path = Path().apply {
+                moveTo(left, top + cornerLength)
+                lineTo(left, top)
+                lineTo(left + cornerLength, top)
+            },
+            color = cornerColor,
+            style = Stroke(width = strokeWidth)
+        )
+
+        // Top-Right corner
+        drawPath(
+            path = Path().apply {
+                moveTo(right - cornerLength, top)
+                lineTo(right, top)
+                lineTo(right, top + cornerLength)
+            },
+            color = cornerColor,
+            style = Stroke(width = strokeWidth)
+        )
+
+        // Bottom-Left corner
+        drawPath(
+            path = Path().apply {
+                moveTo(left, bottom - cornerLength)
+                lineTo(left, bottom)
+                lineTo(left + cornerLength, bottom)
+            },
+            color = cornerColor,
+            style = Stroke(width = strokeWidth)
+        )
+
+        // Bottom-Right corner
+        drawPath(
+            path = Path().apply {
+                moveTo(right - cornerLength, bottom)
+                lineTo(right, bottom)
+                lineTo(right, bottom - cornerLength)
+            },
+            color = cornerColor,
+            style = Stroke(width = strokeWidth)
+        )
+    }
 }

@@ -29,12 +29,16 @@ import com.apols.shopapp.app.presentation.statistic.StatisticScreen
 import com.apols.shopapp.app.presentation.supplier.SupplierScreen
 import io.github.vinceglb.filekit.coil.addPlatformFileSupport
 
-sealed class BottomTab(val route: String, val label: String, val icon: ImageVector) {
-    data object Home: BottomTab("home", "home", Icons.Default.Home)
-    data object Inventory : BottomTab("inventory", "Inventory", Icons.Default.Inventory2)
-    data object Sell : BottomTab("sell", "Sell", Icons.Default.PointOfSale)
-    data object Customers : BottomTab("customers", "Customers", Icons.Default.People)
-    data object Suppliers : BottomTab("suppliers", "Suppliers", Icons.Default.LocalShipping)
+import androidx.annotation.StringRes
+import androidx.compose.ui.res.stringResource
+import com.apols.shopapp.R
+
+sealed class BottomTab(val route: String, @StringRes val labelRes: Int, val icon: ImageVector) {
+    data object Home: BottomTab("home", R.string.tab_home, Icons.Default.Home)
+    data object Inventory : BottomTab("inventory", R.string.tab_inventory, Icons.Default.Inventory2)
+    data object Sell : BottomTab("sell", R.string.tab_sell, Icons.Default.PointOfSale)
+    data object Customers : BottomTab("customers", R.string.tab_customers, Icons.Default.People)
+    data object Suppliers : BottomTab("suppliers", R.string.tab_suppliers, Icons.Default.LocalShipping)
 }
 
 val bottomTabs = listOf(BottomTab.Home, BottomTab.Sell, BottomTab.Inventory, BottomTab.Customers)
@@ -198,7 +202,7 @@ fun ShopManagerNavHost() {
 
         composable(Routes.SCAN_FOR_PRODUCT) {
             BarcodeScannerScreen(
-                title = "Scan product barcode / QR",
+                title = stringResource(R.string.scan_product_barcode),
                 onScanned = { code ->
                     navController.previousBackStackEntry?.savedStateHandle?.set(SCANNED_CODE_KEY, code)
                     navController.popBackStack()
@@ -209,7 +213,7 @@ fun ShopManagerNavHost() {
 
         composable(Routes.SCAN_FOR_SALE) {
             BarcodeScannerScreen(
-                title = "Scan product to add to cart",
+                title = stringResource(R.string.scan_product_to_cart),
                 onScanned = { code ->
                     navController.previousBackStackEntry?.savedStateHandle?.set(SCANNED_CODE_KEY, code)
                     navController.popBackStack()
@@ -220,7 +224,7 @@ fun ShopManagerNavHost() {
 
         composable(Routes.SCAN_FOR_SEARCH) {
             BarcodeScannerScreen(
-                title = "Scan product to search it",
+                title = stringResource(R.string.scan_product_to_search),
                 onScanned = { code ->
                     navController.previousBackStackEntry?.savedStateHandle?.set(SCANNED_CODE_KEY, code)
                     navController.popBackStack()

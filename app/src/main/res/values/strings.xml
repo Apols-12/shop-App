@@ -1,3 +1,157 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">shop App</string>
+    <string name="shop_title">Shop&lt; $ &gt;</string>
+
+    <!-- Navigation Tabs -->
+    <string name="tab_home">Home</string>
+    <string name="tab_inventory">Inventory</string>
+    <string name="tab_sell">Sell</string>
+    <string name="tab_customers">Customers</string>
+    <string name="tab_suppliers">Suppliers</string>
+    <string name="tab_statistic">Statistic</string>
+    <string name="tab_customer">Customer</string>
+    <string name="tab_supplier">Supplier</string>
+
+    <!-- Common Actions & Controls -->
+    <string name="search">Search</string>
+    <string name="scan_to_add_product">Scan to add product</string>
+    <string name="add_a_photo">Add a photo</string>
+    <string name="dismiss">Dismiss</string>
+    <string name="close">Close</string>
+    <string name="back">Back</string>
+    <string name="delete">Delete</string>
+    <string name="cancel">Cancel</string>
+    <string name="save">Save</string>
+    <string name="confirm">Confirm</string>
+    <string name="add_button">Add</string>
+    <string name="store">Store</string>
+    <string name="cart_icon">Cart</string>
+    <string name="unknown">Unknown</string>
+    <string name="product_image">Product image</string>
+
+    <!-- Dashboard & Home -->
+    <string name="dashboard_active">Store Active • Dashboard</string>
+    <string name="pos_terminal">POS Terminal</string>
+    <string name="new_sale_checkout">New Sale / Checkout</string>
+    <string name="new_sale_checkout_sub">Scan products, process cart &amp; finish sale</string>
+    <string name="start_sale">Start Sale</string>
+    <string name="low_stock_alert">Low Stock Alert</string>
+    <string name="low_stock_needs_restocking_single">%1$d product needs restocking</string>
+    <string name="low_stock_needs_restocking_plural">%1$d products need restocking</string>
+    <string name="view_arrow">View →</string>
+    <string name="todays_overview">Today\'s Overview</string>
+    <string name="items_sold_format">%1$d items sold</string>
+    <string name="low_stock_label">Low Stock</string>
+    <string name="needs_attention">Needs attention</string>
+    <string name="stock_is_healthy">Stock is healthy</string>
+    <string name="total_products">Total Products</string>
+    <string name="in_inventory">In inventory</string>
+    <string name="registered">Registered</string>
+    <string name="shop_management">Shop Management</string>
+    <string name="subtitle_sell">Process sale transactions, scan items &amp; checkout</string>
+    <string name="subtitle_inventory">Manage products, check stock levels &amp; pricing</string>
+    <string name="subtitle_customers">Customer directory, due balances &amp; purchase history</string>
+    <string name="subtitle_suppliers">Supplier accounts, stock purchases &amp; payables</string>
+    <string name="subtitle_statistic">Profit trends, sales volume &amp; performance reports</string>
+
+    <!-- Customer Screen & Details -->
+    <string name="customers_title">Customers</string>
+    <string name="customer_title">Customer</string>
+    <string name="add_customer">Add customer</string>
+    <string name="add_customer_dialog_title">Add Customer</string>
+    <string name="no_customers_yet">No customers yet. Tap + to add one.</string>
+    <string name="name">Name</string>
+    <string name="phone">Phone</string>
+    <string name="address_optional">Address (optional)</string>
+    <string name="record_due">Record due</string>
+    <string name="record_payment">Record payment</string>
+    <string name="record_payment_title">Record payment — %1$s</string>
+    <string name="record_due_title">Record due amount — %1$s</string>
+    <string name="current_due_format">Current due: ₹%1$s</string>
+    <string name="current_due_label">Current Due:</string>
+    <string name="amount_received">Amount received</string>
+    <string name="amount_to_be_paid">Amount to be paid</string>
+    <string name="new_sale">New sale</string>
+    <string name="due_amount_format">Due: ₹%1$s</string>
+    <string name="loyalty_pts_format">%1$d pts</string>
+    <string name="purchase_history">Purchase history</string>
+    <string name="no_purchases_yet">No purchases yet.</string>
+    <string name="balance_carried_to_due">Balance carried to due: ₹%1$s</string>
+    <string name="sales_count_format">%1$d sales</string>
+    <string name="delete_customer_confirmation">Are you sure you want to delete %1$s? This action cannot be undone.</string>
+    <string name="this_customer">this customer</string>
+    <string name="due_label">Due</string>
+    <string name="loyalty_label">Loyalty</string>
+    <string name="search_customers_placeholder">Search by name or phone</string>
+
+    <!-- Inventory Screen & Product -->
+    <string name="inventory_title">Inventory</string>
+    <string name="add_product">Add Product</string>
+    <string name="edit_product">Edit Product</string>
+    <string name="low_stock_products">Low stock products</string>
+    <string name="low_products_title">Low products</string>
+    <string name="stock_not_low">Your stock is not running low.</string>
+    <string name="no_products_yet">No products yet. Tap + to add one.</string>
+    <string name="search_by_name_or_sku">Search by name or SKU</string>
+    <string name="product_name">Product name</string>
+    <string name="sku">SKU</string>
+    <string name="barcode_qr_optional">Barcode / QR code (optional)</string>
+    <string name="scan_barcode">Scan barcode</string>
+    <string name="category">Category</string>
+    <string name="unit_placeholder">Unit (pcs, kg, box&#8230;)</string>
+    <string name="cost_price">Cost price</string>
+    <string name="selling_price">Selling price</string>
+    <string name="stock_quantity">Stock quantity</string>
+    <string name="reorder_level">Reorder level</string>
+    <string name="save_changes">Save Changes</string>
+    <string name="low_stock_warning"> Low stock</string>
+    <string name="stock_label">Stock: %1$d %2$s</string>
+
+    <!-- Suppliers Screen -->
+    <string name="suppliers_title">Suppliers</string>
+    <string name="add_supplier">Add supplier</string>
+    <string name="add_supplier_dialog_title">Add Supplier</string>
+    <string name="no_suppliers_yet">No suppliers yet. Tap + to add one.</string>
+    <string name="settle_balance">Settle balance</string>
+    <string name="add_supplier_due_balance">Add supplier due balance</string>
+    <string name="settle_balance_title">Settle balance — %1$s</string>
+    <string name="add_due_amount_title">Add due amount — %1$s</string>
+    <string name="current_payable_format">Current payable: ₹%1$s</string>
+    <string name="amount_paid">Amount paid</string>
+
+    <!-- Sales & Cart Screen -->
+    <string name="new_sale_title">New Sale</string>
+    <string name="cart_title">Cart (%1$d)</string>
+    <string name="no_items_added_yet">No items added yet.</string>
+    <string name="add_products_to_cart_sub">Add products to your cart to process a sale</string>
+    <string name="walk_in_customer">Walk-in customer (no ledger)</string>
+    <string name="total">Total</string>
+    <string name="change_to_return">Change to return:</string>
+    <string name="amount_paid_label">Amount paid (leave blank for full amount)</string>
+    <string name="complete_sale">Complete Sale</string>
+    <string name="search_products_to_add">Search products to add</string>
+    <string name="per_unit"> / unit</string>
+
+    <!-- Statistics Screen -->
+    <string name="statistics_title">Statistics</string>
+    <string name="time_period">Time Period</string>
+    <string name="not_enough_data">Not enough data for selected period</string>
+    <string name="profit_trend_format">Profit Trend (%1$s)</string>
+    <string name="sales_volume_format">Sales Volume (%1$s)</string>
+    <string name="latest_format">Latest: %1$s</string>
+    <string name="todays_profit">Today\'s Profit</string>
+    <string name="total_profit">Total Profit</string>
+    <string name="todays_sales">Today\'s Sales</string>
+    <string name="total_sales">Total Sales</string>
+    <string name="month_format">%1$s M</string>
+    <string name="year_format">%1$s Y</string>
+
+    <!-- Barcode Scanner -->
+    <string name="scan_barcode_qr">Scan barcode / QR code</string>
+    <string name="scan_product_barcode">Scan product barcode / QR</string>
+    <string name="scan_product_to_cart">Scan product to add to cart</string>
+    <string name="scan_product_to_search">Scan product to search it</string>
+    <string name="camera_permission_required">Camera permission is required to scan codes.</string>
+    <string name="grant_permission">Grant Permission</string>
 </resources>

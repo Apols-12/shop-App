@@ -25,6 +25,9 @@ import io.github.vinceglb.filekit.dialogs.compose.rememberCameraPickerLauncher
 import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
 
+import androidx.compose.ui.res.stringResource
+import com.apols.shopapp.R
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddEditProductScreen(
@@ -92,10 +95,10 @@ fun AddEditProductScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(if (productId == null) "Add Product" else "Edit Product") },
+                title = { Text(stringResource(if (productId == null) R.string.add_product else R.string.edit_product)) },
                 navigationIcon = {
                     IconButton(onClick = onDone) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
                     }
                 },
                 actions = {
@@ -106,7 +109,7 @@ fun AddEditProductScreen(
                                 onDone()
                             }
                         }) {
-                            Icon(Icons.Default.Delete, contentDescription = "Delete")
+                            Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.delete))
                         }
 
                         loadedExisting?.let {
@@ -124,35 +127,35 @@ fun AddEditProductScreen(
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text("Product name") }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp))
-            OutlinedTextField(value = sku, onValueChange = { sku = it }, label = { Text("SKU") }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp))
+            OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text(stringResource(R.string.product_name)) }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp))
+            OutlinedTextField(value = sku, onValueChange = { sku = it }, label = { Text(stringResource(R.string.sku)) }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp))
             OutlinedTextField(
                 value = barcode,
                 onValueChange = { barcode = it },
-                label = { Text("Barcode / QR code (optional)") },
+                label = { Text(stringResource(R.string.barcode_qr_optional)) },
                 trailingIcon = {
                     IconButton(onClick = onScanRequested) {
-                        Icon(Icons.Default.QrCodeScanner, contentDescription = "Scan barcode")
+                        Icon(Icons.Default.QrCodeScanner, contentDescription = stringResource(R.string.scan_barcode))
                     }
                 },
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(24.dp)
             )
 
-            OutlinedTextField(value = category, onValueChange = { category = it }, label = { Text("Category") }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp))
-            OutlinedTextField(value = unit, onValueChange = { unit = it }, label = { Text("Unit (pcs, kg, box...)") }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp))
+            OutlinedTextField(value = category, onValueChange = { category = it }, label = { Text(stringResource(R.string.category)) }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp))
+            OutlinedTextField(value = unit, onValueChange = { unit = it }, label = { Text(stringResource(R.string.unit_placeholder)) }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp))
 
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 OutlinedTextField(
                     value = costPrice, onValueChange = { costPrice = it },
-                    label = { Text("Cost price") },
+                    label = { Text(stringResource(R.string.cost_price)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     shape = RoundedCornerShape(24.dp),
                     modifier = Modifier.weight(1f)
                 )
                 OutlinedTextField(
                     value = sellingPrice, onValueChange = { sellingPrice = it },
-                    label = { Text("Selling price") },
+                    label = { Text(stringResource(R.string.selling_price)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     shape = RoundedCornerShape(24.dp),
                     modifier = Modifier.weight(1f)
@@ -162,14 +165,14 @@ fun AddEditProductScreen(
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 OutlinedTextField(
                     value = stockQty, onValueChange = { stockQty = it },
-                    label = { Text("Stock quantity") },
+                    label = { Text(stringResource(R.string.stock_quantity)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     shape = RoundedCornerShape(24.dp),
                     modifier = Modifier.weight(1f)
                 )
                 OutlinedTextField(
                     value = reorderLevel, onValueChange = { reorderLevel = it },
-                    label = { Text("Reorder level") },
+                    label = { Text(stringResource(R.string.reorder_level)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     shape = RoundedCornerShape(24.dp),
                     modifier = Modifier.weight(1f)
@@ -183,7 +186,7 @@ fun AddEditProductScreen(
                 enabled = name.isNotBlank() && sku.isNotBlank(),
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text(if (productId == null) "Add Product" else "Save Changes")
+                Text(stringResource(if (productId == null) R.string.add_product else R.string.save_changes))
             }
 
             error?.let {

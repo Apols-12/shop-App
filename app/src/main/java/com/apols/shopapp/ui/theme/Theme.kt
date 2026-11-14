@@ -11,17 +11,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 
-
-val Primary_Light = Color(0xFF75CB92).copy(0.5f)
-val Secondary_Light = Color(0xFFA787B4).copy(0.5f)
-val PrimaryContainer_Light = Color(0x8AECF5F3).copy(0.5f)
-val OnPrimary_Light = Color(0xFFEFBC94).copy(0.5f)
-val OnPrimaryContainer_Light = Color(0xFF242A2A).copy(0.5f)
-val OnSecondary_Light = Color(0xFFF4F8F8).copy(0.5f)
-val SecondaryContainer_Light = Color(0xFFF7F8F8).copy(0.5f)
-val OnSecondaryContainer_Light = Color(0xFF4B4D4D).copy(0.5f)
-val BackGround_Light = Color(0xC6F4F4F5).copy(0.5f)
-val OnBackGround_Light = Color(0xFAFAFCFC)
+val Primary_Light = Color(0xFF2E6B47)
+val Secondary_Light = Color(0xFF6B538C)
+val PrimaryContainer_Light = Color(0xFFD0F0DB)
+val OnPrimary_Light = Color(0xFFFFFFFF)
+val OnPrimaryContainer_Light = Color(0xFF00210E)
+val OnSecondary_Light = Color(0xFFFFFFFF)
+val SecondaryContainer_Light = Color(0xFFEEDCFF)
+val OnSecondaryContainer_Light = Color(0xFF250F44)
+val BackGround_Light = Color(0xFFF7F9FA)
+val OnBackGround_Light = Color(0xFF191C1B)
 
 private val LightColors = lightColorScheme(
     primary = Primary_Light,
@@ -36,16 +35,16 @@ private val LightColors = lightColorScheme(
     onBackground = OnBackGround_Light
 )
 
-val Primary_Dark = Color(0xFF5B8C6A).copy(0.5f)
-val Secondary_Dark = Color(0xFF57445E).copy(0.5f)
-val PrimaryContainer_Dark = Color(0x8A263F39).copy(0.5f)
-val OnPrimary_Dark = Color(0xFF645A51).copy(0.5f)
-val OnPrimaryContainer_Dark = Color(0xFF242A2A).copy(0.5f)
-val OnSecondary_Dark = Color(0xFFF5F6F6).copy(0.5f)
-val SecondaryContainer_Dark = Color(0xFFF7F8F8).copy(0.5f)
-val OnSecondaryContainer_Dark = Color(0xFF4B4D4D).copy(0.5f)
-val BackGround_Dark = Color(0xFF2D2C2B) .copy(0.5f)
-val OnBackGround_Dark = Color(0xAEFCFDFD).copy(0.5f)
+val Primary_Dark = Color(0xFF82D79E)
+val Secondary_Dark = Color(0xFFD6BAFF)
+val PrimaryContainer_Dark = Color(0xFF0F522E)
+val OnPrimary_Dark = Color(0xFF00391A)
+val OnPrimaryContainer_Dark = Color(0xFFD0F0DB)
+val OnSecondary_Dark = Color(0xFF3B255A)
+val SecondaryContainer_Dark = Color(0xFF523B73)
+val OnSecondaryContainer_Dark = Color(0xFFEEDCFF)
+val BackGround_Dark = Color(0xFF191C1B)
+val OnBackGround_Dark = Color(0xFFE1E3E0)
 
 private val DarkColors = darkColorScheme(
     primary = Primary_Dark,

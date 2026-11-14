@@ -2,6 +2,7 @@ package com.apols.shopapp.app.di
 
 import com.apols.shopapp.app.presentation.customer.CustomerDetailViewModel
 import com.apols.shopapp.app.presentation.customer.CustomerViewModel
+import com.apols.shopapp.app.presentation.home.HomeViewModel
 import com.apols.shopapp.app.presentation.inventory.InventoryViewModel
 import com.apols.shopapp.app.presentation.sales.SellProductViewModel
 import com.apols.shopapp.app.presentation.statistic.StatisticViewModel
@@ -11,6 +12,7 @@ import org.koin.androidx.viewmodel.dsl.viewModel
 import org.koin.dsl.module
 
 val viewModelModule = module {
+    viewModel { HomeViewModel(get(), get(), get(), get()) }
     viewModel { InventoryViewModel(get()) }
     viewModel { CustomerViewModel(get()) }
     viewModel { StatisticViewModel(get(), get()) }

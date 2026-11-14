@@ -14,6 +14,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material.icons.outlined.ShoppingBag
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.getValue
@@ -39,6 +40,10 @@ import com.apols.shopapp.ui.theme.ShopManagerTheme
 import io.github.vinceglb.filekit.PlatformFile
 import org.koin.androidx.compose.koinViewModel
 import java.io.File
+
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
+import com.apols.shopapp.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -68,15 +73,15 @@ fun InventoryScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Inventory") },
+                title = { Text(stringResource(R.string.inventory_title)) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back") }
+                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back)) }
                 },
                 actions = {
                     IconButton(onClick = {
                         onLowStock()
                     }) {
-                        Icon(Icons.Default.Bolt, contentDescription = "Low stock products")
+                        Icon(Icons.Default.Bolt, contentDescription = stringResource(R.string.low_stock_products))
                     }
                 }
             )
@@ -102,8 +107,8 @@ fun InventoryScreen(
                                     restoreState = true
                                 }
                             },
-                            icon = { Icon(tab.icon, contentDescription = tab.label) },
-                            label = { Text(tab.label) }
+                            icon = { Icon(tab.icon, contentDescription = stringResource(tab.labelRes)) },
+                            label = { Text(stringResource(tab.labelRes)) }
                         )
                     }
                 }
@@ -112,7 +117,7 @@ fun InventoryScreen(
 
         floatingActionButton = {
             FloatingActionButton(onClick = onAddProduct) {
-                Icon(Icons.Default.Add, contentDescription = "Add product")
+                Icon(Icons.Default.Add, contentDescription = stringResource(R.string.add_product))
             }
         }
     ) { padding ->
@@ -122,13 +127,13 @@ fun InventoryScreen(
                     query = query,
                     onQueryChange = viewModel::onSearchQueryChanged,
                     onScan = { onScantRequest() },
-                    placeholder = "Search by name or SKU"
+                    placeholder = stringResource(R.string.search_by_name_or_sku)
                 )
             }
             if (filtered.isEmpty()) {
                 item {
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        Text("No products yet. Tap + to add one.", color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                        Text(stringResource(R.string.no_products_yet), color = MaterialTheme.colorScheme.onSurfaceVariant) }
 
                 }
             } else {
@@ -172,54 +177,107 @@ private fun ProductRow(product: Product, onClick: () -> Unit) {
 
 @Composable
 fun Product(product: Product, onClick: () -> Unit) {
-    Row(
+    val isOutOfStock = product.stockQty <= 0
+    val isLowStock = product.stockQty in 1..5
+    Card(
+        onClick = onClick,
         modifier = Modifier
-            .clip(RoundedCornerShape(25.dp))
-            .background(Color(0xF8F6F3F1).copy(alpha = 0.7f))
-            .border(width = 4.dp, color = Color(0xD0D5D3D2), shape = RoundedCornerShape(25.dp))
-            .clickable {
-                onClick()
-            }
-            .padding(8.dp)
             .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 6.dp),
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
     ) {
-        if (product.imgUrl != null) {
-            Log.d("Product Inventory", "Product image url is not null")
-            AsyncImage(
-                model = PlatformFile(File(product.imgUrl)),
-                contentDescription = "Product image",
-                modifier = Modifier.size(100.dp).clip(RoundedCornerShape(25.dp)),
-                contentScale = ContentScale.Crop
-            )
-        } else {
-            Log.d("Product Inventory", "Product image url is null")
-            Box(
-                Modifier.size(100.dp)
-                    .clip(RoundedCornerShape(25.dp))
-                    .background(Color.Gray.copy(alpha = 0.3f))
-            )
-        }
-
-        Spacer(Modifier.width(5.dp))
-        Column(
-            horizontalAlignment = Alignment.End,
-            modifier = Modifier.weight(2f)
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            Row(
-                modifier = Modifier.padding(horizontal = 10.dp),
-                horizontalArrangement = Arrangement.Absolute.SpaceBetween
+            // Product Image / Placeholder
+            Box(
+                modifier = Modifier
+                    .size(80.dp)
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(MaterialTheme.colorScheme.surfaceContainerHigh),
+                contentAlignment = Alignment.Center
             ) {
-                Text(product.name, fontWeight = FontWeight.SemiBold)
-                Spacer(Modifier.width(10.dp))
-                Text("₹${"%.2f".format(product.sellingPrice)}", fontWeight = FontWeight.Bold)
+                if (!product.imgUrl.isNullOrBlank()) {
+                    AsyncImage(
+                        model = PlatformFile(File(product.imgUrl)),
+                        modifier = Modifier.fillMaxSize(),
+                        contentDescription = stringResource(R.string.product_image),
+                        contentScale = ContentScale.Crop
+                    )
+                } else {
+                    Icon(
+                        imageVector = Icons.Outlined.ShoppingBag,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.7f),
+                        modifier = Modifier.size(36.dp)
+                    )
+                }
             }
-            Spacer(Modifier.height(10.dp))
-            Text("SKU: ${product.sku} • ${product.category} • Stock: ${product.stockQty} ${product.unit}")
 
-            if (product.isLowStock) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.Warning, contentDescription = null, tint = Color(0xFFD32F2F), modifier = Modifier.size(16.dp))
-                    Text(" Low stock", color = Color(0xFFD32F2F), style = MaterialTheme.typography.labelSmall)
+            // Product Details
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                Text(
+                    text = product.name,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+
+                Text(
+                    text = "₹${"%.2f".format(product.sellingPrice)}",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.primary
+                )
+
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Surface(
+                        shape = RoundedCornerShape(8.dp),
+                        color = when {
+                            isOutOfStock -> MaterialTheme.colorScheme.errorContainer
+                            isLowStock -> MaterialTheme.colorScheme.tertiaryContainer
+                            else -> MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.5f)
+                        }
+                    ) {
+                        Text(
+                            text = if (isOutOfStock) "Out of Stock" else stringResource(
+                                R.string.stock_label,
+                                product.stockQty,
+                                product.unit
+                            ),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = when {
+                                isOutOfStock -> MaterialTheme.colorScheme.onErrorContainer
+                                isLowStock -> MaterialTheme.colorScheme.onTertiaryContainer
+                                else -> MaterialTheme.colorScheme.onSecondaryContainer
+                            },
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                        )
+                    }
+
+                    if (product.sku.isNotBlank()) {
+                        Text(
+                            text = "SKU: ${product.sku}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                 }
             }
         }
