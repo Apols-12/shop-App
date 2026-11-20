@@ -1,7 +1,6 @@
 package com.apols.shopapp.app.presentation.inventory
 
 import android.content.Context
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.apols.shopapp.app.data.repository.ProductRepository
@@ -36,7 +35,10 @@ data class InventoryUiState(
 class InventoryViewModel(private val repository: ProductRepository) : ViewModel() {
 
     private val _searchQuery = MutableStateFlow("")
-    val searchQuery: StateFlow<String> = _searchQuery
+    val searchQuery: StateFlow<String> = _searchQuery.asStateFlow()
+
+    private val _imgUploading = MutableStateFlow(false)
+    val imgUploading = _imgUploading.asStateFlow()
 
     private val _error = MutableStateFlow<String?>(null)
     val error = _error.asStateFlow()
@@ -84,34 +86,24 @@ class InventoryViewModel(private val repository: ProductRepository) : ViewModel(
                         authority = "$packageName.fileprovider"
                     )
                 )
-                Log.d("Picture", "Taking picture")
-
+                _imgUploading.value = true
                 if (file != null) {
-                    Log.d("Picture", "Picture captured and it is not null")
                     val product = getProduct(productId)
                     if (product != null) {
-                        Log.d("Product", "Product not null")
                         product.imgUrl?.let { oldImg ->
-                            Log.d("ImageUrl", "There is an old image, deleting image")
                             PlatformFile(oldImg).delete()
-                            Log.d("ImageUrl", "Old image deleted")
                         }
-                        Log.d("ImageByte", "Encoding image bytes to png")
                         val bytes = file.toImageBitmap().encodeToByteArray(ImageFormat.PNG)
-                        Log.d("Image", "Writing image to destination path")
                         destinationFile.write(bytes)
+                        _imgUploading.value = false
                         addImgUrl(destinationFile.absolutePath(), product) { onTake() }
-                        Log.d("AddingImage", "Image url added to product")
                     } else {
                         setError("Error: product doesn't exist")
-                        Log.d("Error", "Product not found")
                     }
                 } else {
                     setError("Error: failed to add product's image")
-                    Log.d("Error", "Failed to add image to product")
                 }
             } catch (e: Exception) {
-                Log.e("InventoryViewModel", "Exception while taking picture", e)
                 setError("Error: ${e.localizedMessage ?: "Failed to take picture"}")
             }
         }

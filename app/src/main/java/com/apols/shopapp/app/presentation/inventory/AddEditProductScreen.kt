@@ -51,6 +51,7 @@ fun AddEditProductScreen(
     var reorderLevel by remember { mutableStateOf("5") }
     var loadedExisting by remember { mutableStateOf<Product?>(null) }
     val error by viewModel.error.collectAsState()
+    val imgLoading by viewModel.imgUploading.collectAsState()
 
     LaunchedEffect(scannedBarcode) {
         if (scannedBarcode != null) {
@@ -113,7 +114,13 @@ fun AddEditProductScreen(
                         }
 
                         loadedExisting?.let {
-                            TakeProductPicture(onTake = { onDone() }, productId = it.id)
+                            if (imgLoading) {
+                                Box(Modifier.size(25.dp)) {
+                                    CircularProgressIndicator()
+                                }
+                            } else {
+                                TakeProductPicture(onTake = { onDone() }, productId = it.id)
+                            }
                         }
                     }
                 }
@@ -220,6 +227,8 @@ private fun TestAddProductScreen() {
         stockQty = 100
     )) }
 
+    val imgLoading by remember { mutableStateOf(true) }
+
     Scaffold(
         topBar = {
             TopAppBar(
@@ -233,7 +242,13 @@ private fun TestAddProductScreen() {
                     if (loadedExisting != null) {
 
                         loadedExisting?.let {
-                            TestTakePicture()
+                            if (imgLoading) {
+                                Box(Modifier.size(25.dp)) {
+                                    CircularProgressIndicator()
+                                }
+                            } else {
+                                TestTakePicture()
+                            }
                         }
 
                         IconButton(onClick = {

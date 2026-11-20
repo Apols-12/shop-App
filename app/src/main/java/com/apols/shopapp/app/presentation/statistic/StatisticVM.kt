@@ -9,9 +9,11 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.toList
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Instant
@@ -44,9 +46,11 @@ class StatisticViewModel(
         }
     }.stateIn(viewModelScope, started = SharingStarted.WhileSubscribed(5000), 0.0)
 
-    val todayProfit = salesRepository.observeAll().map {
-        it.filter { i ->
-            Instant.fromEpochMilliseconds(i.timestamp).toLocalDateTime(TimeZone.UTC).date < Instant.fromEpochMilliseconds(System.currentTimeMillis()).toLocalDateTime(TimeZone.UTC).date
+    val monthlyProfit = salesRepository.observeAll().map { salesList ->
+        val today = Instant.fromEpochMilliseconds(System.currentTimeMillis()).toLocalDateTime(TimeZone.UTC).date
+        salesList.filter { i ->
+            val d = Instant.fromEpochMilliseconds(i.timestamp).toLocalDateTime(TimeZone.UTC).date
+            d.year == today.year && d.month == today.month
         }.sumOf { i ->
             i.items.asFlow().map { item ->
                 viewModelScope.async {
@@ -65,9 +69,11 @@ class StatisticViewModel(
         }
     }.stateIn(viewModelScope, started = SharingStarted.WhileSubscribed(5000), 0)
 
-    val todaySellCount = salesRepository.observeAll().map {
-        it.filter { i ->
-            Instant.fromEpochMilliseconds(i.timestamp).toLocalDateTime(TimeZone.UTC).date < Instant.fromEpochMilliseconds(System.currentTimeMillis()).toLocalDateTime(TimeZone.UTC).date
+    val monthlySellCount = salesRepository.observeAll().map { salesList ->
+        val today = Instant.fromEpochMilliseconds(System.currentTimeMillis()).toLocalDateTime(TimeZone.UTC).date
+        salesList.filter { i ->
+            val d = Instant.fromEpochMilliseconds(i.timestamp).toLocalDateTime(TimeZone.UTC).date
+            d.year == today.year && d.month == today.month
         }.sumOf { s ->
             s.items.sumOf { item ->
                 item.quantity
@@ -78,34 +84,57 @@ class StatisticViewModel(
     /******************************************
     * Profit chart helper function            *
     * ****************************************/
-    suspend fun getProfitChart(month: String) {
-        _profitChart.value  = salesRepository.observeAll().toList().flatMap {
-            it.groupBy { t -> Instant.fromEpochMilliseconds(t.timestamp).toLocalDateTime(TimeZone.UTC).date.month.name }.map { e ->
-                e.key to e.value.sumOf { i ->
-                    i.items.asFlow().map { item ->
-                        viewModelScope.async {
-                            val product = productRepository.getById(item.productId)
-                            item.quantity * (product?.sellingPrice ?: 0.0) - item.quantity * (product?.costPrice ?: 0.0)
-                        }.await()
-                    }.toList().takeLast(month.toInt()).sum()
-                }.toFloat()
-            }
-        }.toMap()
+    suspend fun getProfitChart(days: String) {
+        val count = days.toIntOrNull()?.coerceIn(1, 365) ?: 7
+        val today = Instant.fromEpochMilliseconds(System.currentTimeMillis()).toLocalDateTime(TimeZone.UTC).date
+        val todayEpoch = today.toEpochDays()
+        val startEpoch = todayEpoch - count + 1
+
+        val allSales = salesRepository.observeAll().first()
+        val salesByDate = allSales.groupBy {
+            Instant.fromEpochMilliseconds(it.timestamp).toLocalDateTime(TimeZone.UTC).date
+        }.mapValues { (_, sales) ->
+            sales.sumOf { i ->
+                i.items.asFlow().map { item ->
+                    viewModelScope.async {
+                        val product = productRepository.getById(item.productId)
+                        item.quantity * (product?.sellingPrice ?: 0.0) - item.quantity * (product?.costPrice ?: 0.0)
+                    }.await()
+                }.toList().sum()
+            }.toFloat()
+        }
+
+        val map = LinkedHashMap<String, Float>()
+        for (epoch in startEpoch..todayEpoch) {
+            val d = LocalDate.fromEpochDays(epoch)
+            val label = "${d.month.name.lowercase().replaceFirstChar { it.uppercase() }} ${d.day}"
+            map[label] = salesByDate[d] ?: 0f
+        }
+        _profitChart.value = map
     }
 
     /*********************************************
     * Sell chart helper function                 *
     * *******************************************/
-    suspend fun getSellCountChart(month: String) {
-        _sellChart.value  = salesRepository.observeAll().toList().flatMap {
-            it.groupBy { t -> Instant.fromEpochMilliseconds(t.timestamp).toLocalDateTime(TimeZone.UTC).date.month.name }.map { e ->
-                e.key to e.value.sumOf { i ->
-                    i.items.sumOf { e ->
-                        e.quantity
-                    }
-                }.toFloat()
-            }
-        }.takeLast(month.toInt()).toMap()
-    }
+    suspend fun getSellCountChart(days: String) {
+        val count = days.toIntOrNull()?.coerceIn(1, 365) ?: 7
+        val today = Instant.fromEpochMilliseconds(System.currentTimeMillis()).toLocalDateTime(TimeZone.UTC).date
+        val todayEpoch = today.toEpochDays()
+        val startEpoch = todayEpoch - count + 1
 
+        val allSales = salesRepository.observeAll().first()
+        val salesByDate = allSales.groupBy {
+            Instant.fromEpochMilliseconds(it.timestamp).toLocalDateTime(TimeZone.UTC).date
+        }.mapValues { (_, sales) ->
+            sales.sumOf { s -> s.items.sumOf { it.quantity } }.toFloat()
+        }
+
+        val map = LinkedHashMap<String, Float>()
+        for (epoch in startEpoch..todayEpoch) {
+            val d = LocalDate.fromEpochDays(epoch)
+            val label = "${d.month.name.lowercase().replaceFirstChar { it.uppercase() }} ${d.day}"
+            map[label] = salesByDate[d] ?: 0f
+        }
+        _sellChart.value = map
+    }
 }

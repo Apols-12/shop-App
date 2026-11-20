@@ -11,59 +11,90 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 
-val Primary_Light = Color(0xFF2E6B47)
-val Secondary_Light = Color(0xFF6B538C)
-val PrimaryContainer_Light = Color(0xFFD0F0DB)
+// Modern Luxe Indigo & Emerald Palette
+val Primary_Light = Color(0xFF6366F1)       // Indigo
 val OnPrimary_Light = Color(0xFFFFFFFF)
-val OnPrimaryContainer_Light = Color(0xFF00210E)
+val PrimaryContainer_Light = Color(0xFFE0E7FF)
+val OnPrimaryContainer_Light = Color(0xFF3730A3)
+
+val Secondary_Light = Color(0xFF10B981)     // Emerald
 val OnSecondary_Light = Color(0xFFFFFFFF)
-val SecondaryContainer_Light = Color(0xFFEEDCFF)
-val OnSecondaryContainer_Light = Color(0xFF250F44)
-val BackGround_Light = Color(0xFFF7F9FA)
-val OnBackGround_Light = Color(0xFF191C1B)
+val SecondaryContainer_Light = Color(0xFFD1FAE5)
+val OnSecondaryContainer_Light = Color(0xFF065F46)
+
+val Tertiary_Light = Color(0xFFF59E0B)      // Amber
+val OnTertiary_Light = Color(0xFFFFFFFF)
+
+val Background_Light = Color(0xFFF8FAFC)
+val OnBackground_Light = Color(0xFF0F172A)
+val Surface_Light = Color(0xFFFFFFFF)
+val OnSurface_Light = Color(0xFF0F172A)
+val SurfaceVariant_Light = Color(0xFFF1F5F9)
+val OnSurfaceVariant_Light = Color(0xFF475569)
 
 private val LightColors = lightColorScheme(
     primary = Primary_Light,
-    secondary = Secondary_Light,
-    primaryContainer = PrimaryContainer_Light,
     onPrimary = OnPrimary_Light,
+    primaryContainer = PrimaryContainer_Light,
     onPrimaryContainer = OnPrimaryContainer_Light,
+    secondary = Secondary_Light,
     onSecondary = OnSecondary_Light,
     secondaryContainer = SecondaryContainer_Light,
     onSecondaryContainer = OnSecondaryContainer_Light,
-    background = BackGround_Light,
-    onBackground = OnBackGround_Light
+    tertiary = Tertiary_Light,
+    onTertiary = OnTertiary_Light,
+    background = Background_Light,
+    onBackground = OnBackground_Light,
+    surface = Surface_Light,
+    onSurface = OnSurface_Light,
+    surfaceVariant = SurfaceVariant_Light,
+    onSurfaceVariant = OnSurfaceVariant_Light
 )
 
-val Primary_Dark = Color(0xFF82D79E)
-val Secondary_Dark = Color(0xFFD6BAFF)
-val PrimaryContainer_Dark = Color(0xFF0F522E)
-val OnPrimary_Dark = Color(0xFF00391A)
-val OnPrimaryContainer_Dark = Color(0xFFD0F0DB)
-val OnSecondary_Dark = Color(0xFF3B255A)
-val SecondaryContainer_Dark = Color(0xFF523B73)
-val OnSecondaryContainer_Dark = Color(0xFFEEDCFF)
-val BackGround_Dark = Color(0xFF191C1B)
-val OnBackGround_Dark = Color(0xFFE1E3E0)
+val Primary_Dark = Color(0xFF818CF8)        // Light Indigo
+val OnPrimary_Dark = Color(0xFF1E1B4B)
+val PrimaryContainer_Dark = Color(0xFF3730A3)
+val OnPrimaryContainer_Dark = Color(0xFFE0E7FF)
+
+val Secondary_Dark = Color(0xFF34D399)      // Light Emerald
+val OnSecondary_Dark = Color(0xFF022C22)
+val SecondaryContainer_Dark = Color(0xFF065F46)
+val OnSecondaryContainer_Dark = Color(0xFFD1FAE5)
+
+val Tertiary_Dark = Color(0xFFFBBF24)       // Light Amber
+val OnTertiary_Dark = Color(0xFF451A03)
+
+val Background_Dark = Color(0xFF0B0F19)     // Deep Obsidian
+val OnBackground_Dark = Color(0xFFF1F5F9)
+val Surface_Dark = Color(0xFF111827)
+val OnSurface_Dark = Color(0xFFF1F5F9)
+val SurfaceVariant_Dark = Color(0xFF1F2937)
+val OnSurfaceVariant_Dark = Color(0xFF9CA3AF)
 
 private val DarkColors = darkColorScheme(
     primary = Primary_Dark,
-    secondary = Secondary_Dark,
-    primaryContainer = PrimaryContainer_Dark,
     onPrimary = OnPrimary_Dark,
+    primaryContainer = PrimaryContainer_Dark,
     onPrimaryContainer = OnPrimaryContainer_Dark,
+    secondary = Secondary_Dark,
     onSecondary = OnSecondary_Dark,
     secondaryContainer = SecondaryContainer_Dark,
     onSecondaryContainer = OnSecondaryContainer_Dark,
-    background = BackGround_Dark,
-    onBackground = OnBackGround_Dark
+    tertiary = Tertiary_Dark,
+    onTertiary = OnTertiary_Dark,
+    background = Background_Dark,
+    onBackground = OnBackground_Dark,
+    surface = Surface_Dark,
+    onSurface = OnSurface_Dark,
+    surfaceVariant = SurfaceVariant_Dark,
+    onSurfaceVariant = OnSurfaceVariant_Dark
 )
 
 @Composable
 fun ShopManagerTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = true,
+    // Set dynamicColor to false by default so our stunning custom theme stands out consistently
+    dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {
     val colors = when {
@@ -76,5 +107,9 @@ fun ShopManagerTheme(
         else -> LightColors
     }
 
-    MaterialTheme(colorScheme = colors, content = content)
+    MaterialTheme(
+        colorScheme = colors,
+        typography = Typography,
+        content = content
+    )
 }

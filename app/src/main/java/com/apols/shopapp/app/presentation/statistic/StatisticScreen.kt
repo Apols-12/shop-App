@@ -73,14 +73,14 @@ fun StatisticScreen(
     navController: NavController,
     viewModel: StatisticViewModel1 = koinViewModel()
 ) {
-    val todayProfit by viewModel.todayProfit.collectAsState()
+    val monthlyProfit by viewModel.monthlyProfit.collectAsState()
     val totalProfit by viewModel.totalProfit.collectAsState()
-    val todaySellCount by viewModel.todaySellCount.collectAsState()
+    val monthlySellCount by viewModel.monthlySellCount.collectAsState()
     val totalSellCount by viewModel.totalSellCount.collectAsState()
     val profitChart by viewModel.profitChart.collectAsState()
     val sellCountChart by viewModel.sellChart.collectAsState()
-    var selected by remember { mutableStateOf("2") }
-    val months = remember { listOf("2", "4", "8", "10", "12", "24", "36", "48") }
+    var selected by remember { mutableStateOf("7") }
+    val daysList = remember { listOf("7", "14", "30", "60", "90", "180", "365") }
 
     LaunchedEffect(selected) {
         viewModel.getProfitChart(selected)
@@ -139,8 +139,8 @@ fun StatisticScreen(
         ) {
             item {
                 Stats(
-                    todayProfit = todayProfit,
-                    todaySellCount = todaySellCount,
+                    monthlyProfit = monthlyProfit,
+                    monthlySellCount = monthlySellCount,
                     totalProfit = totalProfit,
                     totalSellCount = totalSellCount
                 )
@@ -158,8 +158,8 @@ fun StatisticScreen(
                     contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    items(months) { m ->
-                        Month(month = m, selected = selected) { selected = it }
+                    items(daysList) { d ->
+                        Month(month = d, selected = selected) { selected = it }
                     }
                 }
 
@@ -305,17 +305,18 @@ fun Month(month: String, selected: String, onClick: (String) -> Unit) {
 }
 
 @Composable
-fun parseMonth(month: String): String {
-    val m = month.toIntOrNull() ?: 0
+fun parseDay(days: String): String {
+    val d = days.toIntOrNull() ?: 7
     return when {
-        m < 12 -> stringResource(R.string.month_format, m)
-        m == 12 -> stringResource(R.string.year_format, 1)
-        m == 24 -> stringResource(R.string.year_format, 2)
-        m == 36 -> stringResource(R.string.year_format, 3)
-        m == 48 -> stringResource(R.string.year_format, 4)
-        else -> stringResource(R.string.unknown)
+        d < 30 -> stringResource(R.string.day_format, d)
+        d % 30 == 0 && d < 365 -> stringResource(R.string.month_format, d / 30)
+        d % 365 == 0 -> stringResource(R.string.year_format, d / 365)
+        else -> stringResource(R.string.day_format, d)
     }
 }
+
+@Composable
+fun parseMonth(month: String): String = parseDay(month)
 
 @Composable
 private fun ProfitSection(data: Map<String, Float>) {
@@ -336,9 +337,9 @@ private fun SellCountSection(data: Map<String, Float>) {
 
 @Composable
 private fun Stats(
-    todayProfit: Double,
+    monthlyProfit: Double,
     totalProfit: Double,
-    todaySellCount: Int,
+    monthlySellCount: Int,
     totalSellCount: Int
 ) {
     Column(
@@ -352,8 +353,8 @@ private fun Stats(
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             StatItemCard(
-                title = stringResource(R.string.todays_profit),
-                value = "+$todayProfit",
+                title = stringResource(R.string.monthly_profit),
+                value = "+$monthlyProfit",
                 icon = Icons.AutoMirrored.Filled.TrendingUp,
                 iconTint = Color(0xFF2E7D32),
                 containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -373,8 +374,8 @@ private fun Stats(
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             StatItemCard(
-                title = stringResource(R.string.todays_sales),
-                value = "+$todaySellCount",
+                title = stringResource(R.string.monthly_sales),
+                value = "+$monthlySellCount",
                 icon = Icons.Default.ShoppingBag,
                 iconTint = Color(0xFF1976D2),
                 containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -449,9 +450,9 @@ private fun StatItemCard(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun TestStatisticScreen() {
-    val todayProfit = 200.0
+    val monthlyProfit = 200.0
     val totalProfit = 1000.0
-    val todaySellCount = 100
+    val monthlySellCount = 100
     val totalSellCount = 300
     val profitChart = mapOf(
         "Jan" to 345f
@@ -459,8 +460,8 @@ private fun TestStatisticScreen() {
     val sellCountChart = mapOf(
         "Jan" to 239f
     )
-    var month by remember { mutableStateOf("2") }
-    val months = remember { listOf("2", "4", "8", "10", "12", "24", "36", "48") }
+    var month by remember { mutableStateOf("7") }
+    val daysList = remember { listOf("7", "14", "30", "60", "90", "180", "365") }
 
     Scaffold(
         topBar = {
@@ -479,8 +480,8 @@ private fun TestStatisticScreen() {
         ) {
             item {
                 Stats(
-                    todayProfit = todayProfit,
-                    todaySellCount = todaySellCount,
+                    monthlyProfit = monthlyProfit,
+                    monthlySellCount = monthlySellCount,
                     totalProfit = totalProfit,
                     totalSellCount = totalSellCount
                 )
@@ -498,8 +499,8 @@ private fun TestStatisticScreen() {
                     contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    items(months) { m ->
-                        Month(m, selected = month) { month = it }
+                    items(daysList) { d ->
+                        Month(d, selected = month) { month = it }
                     }
                 }
 

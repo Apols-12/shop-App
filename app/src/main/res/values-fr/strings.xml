@@ -141,10 +141,13 @@
     <string name="sales_volume_format">Volume des ventes (%1$s)</string>
     <string name="latest_format">Dernier : %1$s</string>
     <string name="todays_profit">Profit du jour</string>
+    <string name="monthly_profit">Profit mensuel</string>
     <string name="total_profit">Profit total</string>
     <string name="todays_sales">Ventes du jour</string>
+    <string name="monthly_sales">Ventes mensuelles</string>
     <string name="total_sales">Ventes totales</string>
     <string name="month_format">%1$s M</string>
+    <string name="day_format">%1$s J</string>
     <string name="year_format">%1$s An</string>
 
     <!-- Barcode Scanner -->

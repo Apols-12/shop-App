@@ -9,7 +9,6 @@ import com.apols.shopapp.app.domain.model.Sale
 import kotlinx.coroutines.flow.*
 import kotlinx.datetime.*
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.number
 import kotlin.time.Clock
 import kotlin.time.Instant
 
@@ -46,54 +45,57 @@ class StatisticViewModel1(
         combine(sales, products) { s, p -> s.sumOf { it.profit(p) } }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0.0)
 
-    val todayProfit: StateFlow<Double> =
+    val monthlyProfit: StateFlow<Double> =
         combine(sales, products) { s, p ->
             val today = Clock.System.now().toLocalDateTime(zone).date
-            s.filter { it.date(zone) == today }.sumOf { it.profit(p) }
+            s.filter {
+                val d = it.date(zone)
+                d.year == today.year && d.month == today.month
+            }.sumOf { it.profit(p) }
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0.0)
 
     val totalSellCount: StateFlow<Int> =
         sales.map { s -> s.sumOf { it.totalQuantity } }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
 
-    val todaySellCount: StateFlow<Int> =
+    val monthlySellCount: StateFlow<Int> =
         sales.map { s ->
             val today = Clock.System.now().toLocalDateTime(zone).date
-            s.filter { it.date(zone) == today }.sumOf { it.totalQuantity }
+            s.filter {
+                val d = it.date(zone)
+                d.year == today.year && d.month == today.month
+            }.sumOf { it.totalQuantity }
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
 
     /************************************************************************************
      * Charts: derived, so they update when sales change — no toList(), no hangs        *
      * **********************************************************************************/
-    private val monthWindow = MutableStateFlow(DEFAULT_MONTHS)   // e.g. 12
+    private val dayWindow = MutableStateFlow(DEFAULT_DAYS)   // e.g. 7 days
 
     val sellChart: StateFlow<Map<String, Float>> =
-        combine(sales, monthWindow) { s, n ->
-            s.monthly(zone) { it.totalQuantity.toFloat() }
-                .takeLast(n)
-                .associate { it.month.label() to it.value }
+        combine(sales, dayWindow) { s, n ->
+            s.daily(zone, n) { it.totalQuantity.toFloat() }
+                .associate { it.date.label() to it.value }
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
 
     val profitChart: StateFlow<Map<String, Float>> =
-        combine(sales, products, monthWindow) { s, p, n ->
-            s.monthly(zone) { it.profit(p).toFloat() }
-                .takeLast(n)
-                .associate { it.month.label() to it.value }
+        combine(sales, products, dayWindow) { s, p, n ->
+            s.daily(zone, n) { it.profit(p).toFloat() }
+                .associate { it.date.label() to it.value }
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
 
-    /** Kept for the existing UI. Safe for any input: never throws, never empties the chart. */
-    fun getProfitChart(month: String) {
-        monthWindow.value = month.toIntOrNull()?.coerceIn(1, 120) ?: DEFAULT_MONTHS
+    fun getProfitChart(days: String) {
+        dayWindow.value = days.toIntOrNull()?.coerceIn(1, 365) ?: DEFAULT_DAYS
     }
 
-    fun getSellCountChart(month: String) {
-        monthWindow.value = month.toIntOrNull()?.coerceIn(1, 120) ?: DEFAULT_MONTHS
+    fun getSellCountChart(days: String) {
+        dayWindow.value = days.toIntOrNull()?.coerceIn(1, 365) ?: DEFAULT_DAYS
     }
 
     /************************************************************************************
      * Helpers                                                                          *
      * **********************************************************************************/
-    private data class MonthPoint(val month: LocalDate, val value: Float)
+    private data class DayPoint(val date: LocalDate, val value: Float)
 
     private val Sale.totalQuantity: Int
         get() = items.sumOf { it.quantity }
@@ -107,20 +109,30 @@ class StatisticViewModel1(
             item.quantity * ((p?.sellingPrice ?: 0.0) - (p?.costPrice ?: 0.0))
         }
 
-    /** Groups by calendar month (year + month, not just month name), oldest → newest. */
-    private fun List<Sale>.monthly(
+    /** Groups by calendar day for the last N days, filling missing days with 0. */
+    private fun List<Sale>.daily(
         zone: TimeZone,
+        daysCount: Int,
         value: (Sale) -> Float
-    ): List<MonthPoint> =
-        groupBy { sale ->
-            val d = sale.date(zone)
-            LocalDate(d.year, d.month.number, 1)          // keeps the year, sorts correctly
-        }.map { (month, sales) ->
-            MonthPoint(month, sales.map { value(it) }.sum())
-        }.sortedBy { it.month }  // then takeLast(n) = latest n months
+    ): List<DayPoint> {
+        val today = Clock.System.now().toLocalDateTime(zone).date
+        val todayEpoch = today.toEpochDays()
+        val startEpoch = todayEpoch - daysCount + 1
+
+        val salesByDate = groupBy { it.date(zone) }
+            .mapValues { (_, sales) -> sales.sumOf { value(it).toDouble() }.toFloat() }
+
+        val points = mutableListOf<DayPoint>()
+        for (epoch in startEpoch..todayEpoch) {
+            val d = LocalDate.fromEpochDays(epoch)
+            val sum = salesByDate[d] ?: 0f
+            points.add(DayPoint(d, sum))
+        }
+        return points
+    }
 
     private fun LocalDate.label(): String =
-        "${month.name.lowercase().replaceFirstChar { it.uppercase() }} $year"   // "Jan 2025"
+        "${month.name.lowercase().replaceFirstChar { it.uppercase() }} $day"   // e.g. "Jan 15"
 
-    private companion object { const val DEFAULT_MONTHS = 12 }
+    private companion object { const val DEFAULT_DAYS = 7 }
 }

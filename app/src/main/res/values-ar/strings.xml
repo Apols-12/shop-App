@@ -141,10 +141,13 @@
     <string name="sales_volume_format">حجم المبيعات (%1$s)</string>
     <string name="latest_format">الأحدث: %1$s</string>
     <string name="todays_profit">أرباح اليوم</string>
+    <string name="monthly_profit">أرباح الشهر</string>
     <string name="total_profit">إجمالي الأرباح</string>
     <string name="todays_sales">مبيعات اليوم</string>
+    <string name="monthly_sales">مبيعات الشهر</string>
     <string name="total_sales">إجمالي المبيعات</string>
     <string name="month_format">%1$s شهر</string>
+    <string name="day_format">%1$s يوم</string>
     <string name="year_format">%1$s سنة</string>
 
     <!-- Barcode Scanner -->
